@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="./pieces/wN.svg"><title>ChessEcho • Luyện tập</title>  <script type="module" crossorigin src="./assets/index-C2hmQ2gO.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-XdvbHGc7.css">
+</head>
+<body><header><div class="bar"><strong><span class="mark"></span>Chess<span>Echo</span></strong><nav><button class="active" id="home"><i data-lucide="swords"></i>Luyện tập</button><button id="history"><i data-lucide="history"></i>Lịch sử</button></nav><button id="help" title="Hướng dẫn"><i data-lucide="circle-help"></i></button><button id="sound" title="Bật hoặc tắt âm thanh"></button></div></header>
+<main><section><div class="player" id="top"></div><div id="board"></div><div class="player" id="bottom"></div></section>
+<aside>
+<div id="loading" role="status">Đang phân tích các ván mẫu…</div><div id="setup" inert>
+<h1>Luyện từ ván của bạn</h1>
+<form><div class="inputLine"><label for="username">Hồ sơ Chess.com của bạn</label><button type="button" id="upload">Nhập PGN</button><input id="pgn" type="file" accept=".pgn,.txt" hidden></div><div class="field"><i data-lucide="search"></i><input id="username" autocomplete="off" placeholder="Tên hoặc đường dẫn hồ sơ của bạn" required maxlength="180"><button title="Phân tích hồ sơ"><i data-lucide="arrow-right"></i></button></div></form>
+<div id="error" role="status"></div>
+<button id="profile"></button><button id="lesson" hidden></button>
+<label>Chọn cách luyện</label>
+<div id="modes">
+<button><span class="art double"></span><span><b>Bản sao</b><small>Đấu với bản sao để nhận ra thói quen của mình.</small></span><em></em></button>
+<button><span class="art target"><i data-lucide="crosshair"></i></span><span><b>Khắc chế</b><small>Tập ứng biến trước những nước bạn ít gặp hoặc hay thua.</small></span><em></em></button>
+</div>
+<label>Bạn cầm quân</label><div id="sides"><button><span></span>Trắng</button><button><span></span>Đen</button><button><i data-lucide="shuffle"></i>Ngẫu nhiên</button></div>
+<button class="primary" id="play"><i data-lucide="swords"></i>Luyện từ đầu ván</button>
+</div>
+<div id="live" hidden></div>
+</aside></main><footer>ChessEcho is an independent project and is not affiliated with Chess.com. · <a href="https://github.com/hehehehehee-dev/ChessEcho">GitHub</a></footer>
+<dialog><button id="close" aria-label="Đóng"><i data-lucide="x"></i></button><article></article></dialog></body></html>
+
