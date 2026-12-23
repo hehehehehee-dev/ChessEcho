@@ -167,10 +167,9 @@ main {
   max-width: 1160px;
   width: 93%;
   display: grid;
-  grid-template-columns: minmax(
-      0,
-      clamp(500px, calc(100vh - 262px), 654px)
-    ) minmax(370px, 428px);
+  grid-template-columns:
+    minmax(0, clamp(500px, calc(100vh - 262px), 654px))
+    minmax(370px, 428px);
   align-items: center;
   justify-content: center;
   gap: clamp(28px, 4vw, 62px);
@@ -665,10 +664,9 @@ summary {
   }
   main {
     margin: 14px auto;
-    grid-template-columns: minmax(
-        0,
-        clamp(490px, calc(100vh - 208px), 625px)
-      ) minmax(370px, 407px);
+    grid-template-columns:
+      minmax(0, clamp(490px, calc(100vh - 208px), 625px))
+      minmax(370px, 407px);
   }
   aside {
     padding: 20px 24px;
@@ -863,14 +861,315 @@ summary {
     transition: none !important;
   }
 }
-#modes small {text-wrap:balance}
-@media (orientation:landscape) and (max-height:520px) and (min-width:650px) {
- main:has(#live:not([hidden])){display:grid;max-width:900px;grid-template-columns:minmax(0,min(50vw,calc(100dvh - 65px))) minmax(0,1fr);align-items:start;margin-top:8px}
- section{position:sticky;top:0}
- .player{height:30px;font-size:14px}
- .player button,.player .avatar{width:28px;height:28px}
- .player svg{width:18px;height:18px}
- #top{margin-bottom:2px}#bottom{margin-top:2px}
- #live .moves{max-height:83px}
- aside{padding:16px}
+#modes small {
+  text-wrap: balance;
+}
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 650px) {
+  main:has(#live:not([hidden])) {
+    display: grid;
+    max-width: 900px;
+    grid-template-columns: minmax(0, min(50vw, calc(100dvh - 65px))) minmax(
+        0,
+        1fr
+      );
+    align-items: start;
+    margin-top: 8px;
+  }
+  section {
+    position: sticky;
+    top: 0;
+  }
+  .player {
+    height: 30px;
+    font-size: 14px;
+  }
+  .player button,
+  .player .avatar {
+    width: 28px;
+    height: 28px;
+  }
+  .player svg {
+    width: 18px;
+    height: 18px;
+  }
+  #top {
+    margin-bottom: 2px;
+  }
+  #bottom {
+    margin-top: 2px;
+  }
+  #live .moves {
+    max-height: 83px;
+  }
+  aside {
+    padding: 16px;
+  }
+}
+dialog.wide {
+  width: min(665px, 95vw);
+  max-height: 90dvh;
+  padding: 0;
+  overscroll-behavior: contain;
+}
+.wide #close {
+  position: sticky;
+  top: 10px;
+  float: right;
+  background: white;
+  z-index: 1;
+}
+.report {
+  padding: 24px 30px 28px;
+}
+.reportTitle,
+.filters,
+.legend,
+.metric summary,
+.opening,
+.comparison > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.reportTitle,
+.opening {
+  justify-content: space-between;
+}
+.reportTitle {
+  padding-right: 32px;
+}
+.reportTitle > div:first-child {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.reportTitle h2 {
+  margin: 2px 0 0;
+}
+.reportTitle small {
+  color: var(--green);
+  font-weight: 800;
+}
+.filters select {
+  font: inherit;
+  font-size: 13px;
+  background: white;
+  color: var(--ink);
+  padding: 9px 6px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.scoreline {
+  color: var(--muted);
+  margin: 10px 0 18px;
+  font-size: 13px;
+}
+.insight,
+.comparison {
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: var(--pale);
+}
+.insight h3 {
+  margin: 0;
+  color: var(--green);
+  font-size: 20px;
+  letter-spacing: -0.5px;
+}
+.insight p {
+  margin: 5px 0 8px;
+  font-size: 14px;
+}
+.insight .primary {
+  margin: 12px 0 8px;
+  height: 43px;
+  font-size: 14px;
+  width: auto;
+  padding: 0 17px;
+}
+.insight small,
+.metric small,
+.method,
+.comparison small {
+  font-size: 12px;
+}
+.legend {
+  margin: 22px 0 3px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.legend b {
+  font-size: 16px;
+  color: var(--ink);
+}
+.legend span,
+.metric b {
+  width: 24%;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.legend span:first-of-type,
+.metric b:first-of-type {
+  margin-left: auto;
+  color: var(--green);
+}
+.legend span:before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 5px;
+  background: #c47b4b;
+}
+.legend span:first-of-type:before {
+  background: var(--green);
+}
+.metric {
+  border-bottom: 1px solid var(--line);
+}
+.metric summary {
+  padding: 12px 0;
+  font-size: 14px;
+  list-style: none;
+}
+.metric summary::-webkit-details-marker {
+  display: none;
+}
+.metric summary span {
+  width: 48%;
+  font-weight: 700;
+}
+.metric summary span:before {
+  content: '+';
+  display: inline-block;
+  width: 16px;
+  color: var(--green);
+}
+.metric[open] summary span:before {
+  content: '−';
+}
+.metric b:last-child {
+  color: #92471d;
+}
+.metric small {
+  margin: 8px 0 12px;
+}
+.tracks {
+  display: grid;
+  gap: 4px;
+  background: repeating-linear-gradient(
+    90deg,
+    #dfe6e1 0 1px,
+    transparent 1px 25%
+  );
+}
+.tracks i {
+  height: 7px;
+  border-radius: 0 4px 4px 0;
+  background: var(--green);
+}
+.tracks i + i {
+  background: #c47b4b;
+}
+.openingGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 18px;
+  margin: 19px 0;
+}
+.openingGrid h4 {
+  margin: 0 0 8px;
+}
+.opening {
+  padding: 6px 10px;
+  background: var(--soft);
+  border-radius: 6px;
+  margin-top: 4px;
+  font-size: 13px;
+}
+.comparison {
+  padding: 13px 16px;
+  margin: 10px 0;
+}
+.comparison > div {
+  margin: 8px 0;
+  align-items: stretch;
+}
+.comparison span {
+  flex: 1;
+  padding: 8px;
+  background: white;
+  color: var(--muted);
+  font-size: 12px;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.comparison strong {
+  font-size: 18px;
+  color: var(--green);
+  letter-spacing: 0;
+}
+#live:has(.comparison) .moves {
+  min-height: 60px;
+  max-height: 120px;
+}
+@media (max-width: 800px) {
+  nav {
+    gap: 8px;
+  }
+  nav button {
+    gap: 5px;
+    padding: 0 3px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 735px) {
+  nav button svg {
+    display: none;
+  }
+  nav button {
+    white-space: nowrap;
+  }
+  nav {
+    gap: 4px;
+  }
+  .reportTitle {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .report {
+    padding: 18px;
+  }
+  .insight {
+    padding: 14px;
+  }
+  .metric summary {
+    font-size: 13px;
+  }
+  .legend {
+    font-size: 11px;
+  }
+  .legend span {
+    width: 28%;
+  }
+  .filters {
+    gap: 6px;
+  }
+  .filters select {
+    font-size: 12px;
+  }
+}
+@media (max-width: 365px) {
+  nav button {
+    font-size: 12px;
+  }
+  .report {
+    padding: 14px;
+  }
+  .filters select {
+    max-width: 113px;
+  }
+  .legend span:before {
+    display: none;
+  }
 }

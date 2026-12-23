@@ -1,3 +1,4 @@
+import { summarize, reportHTML } from './report.js'
 import { Chess } from 'chess.js'
 import { search, lesson } from './model'
 import { explain } from './learning.js'
@@ -93,8 +94,10 @@ let p = import.meta.env.PROD
 const mode = () => (anti ? 'Counter' : 'Mirror')
 const date = (time) => new Date(time * 1000).toLocaleDateString('en-US')
 function dialog(html) {
+  modal.classList.remove('wide')
   $('article').innerHTML = html
   modal.showModal()
+  modal.scrollTop = 0
   icons()
 }
 $('#close').onclick = () => modal.close()
@@ -129,13 +132,16 @@ $('#sound').onclick = () => {
 speaker()
 $('#help').onclick = () =>
   dialog(
-    `<h2>How to practice</h2><p>Try the Hikaru demo or enter your Chess.com username and press Enter. To train from a file, enter your username and select <b>Import PGN</b>. The file stays on your device.</p><p><b>Mirror</b> favors your usual moves. <b>Counter</b> explores less familiar replies and positions where you have lost material.</p><p>Click a piece and its destination, drag it, or focus the board and use the arrow keys and Enter. Opening drills start from a past loss. After a game, replay a decision with a Stockfish suggestion.</p><p>Both bots use the profile rating to set search depth and randomness. Their strength is approximate. Practice history stays in this browser.</p><small>Stockfish.js 19 Lite · <a href="./Copying.txt">GPLv3</a> · <a href="https://github.com/nmrugg/stockfish.js">Source</a><br>Cburnett pieces via Lichess · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></small>`,
+    `<h2>How to practice</h2><p>Try the Hikaru demo or enter your Chess.com username and press Enter. To train from a file, enter your username and select <b>Import PGN</b>. The file stays on your device. Open <b>Playing style</b> to compare your habits with your opponents and retry a decision from your own games.</p><p><b>Mirror</b> favors your usual moves. <b>Counter</b> explores less familiar replies and positions where you have lost material.</p><p>Click a piece and its destination, drag it, or focus the board and use the arrow keys and Enter. Opening drills start from a past loss. After a game, replay a decision with a Stockfish suggestion.</p><p>Both bots use the profile rating to set search depth and randomness. Their strength is approximate. Practice history stays in this browser.</p><small>Stockfish.js 19 Lite · <a href="./Copying.txt">GPLv3</a> · <a href="https://github.com/nmrugg/stockfish.js">Source</a><br>Cburnett pieces via Lichess · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></small>`,
   )
+let replay = null,
+  nextCase = 0
 let demo = true,
   base = 0,
   review = null
 function profile() {
   const task = lesson(p)
+  nextCase = 0
   const btn = $('#lesson')
   btn.hidden = !task
   if (task) {
@@ -159,23 +165,57 @@ function profile() {
   icons()
 }
 function stats() {
-  const weak = p.weakness
-  const note = weak
-    ? `With ${weak[0]}, ${p.name} lost ${weak[1].loss} of ${weak[1].n} games. The overall loss rate was ${Math.round(p.lossRate * 100)}%.`
-    : 'No opening with four or more games has a loss rate above the overall average.'
-  const rows = (map) =>
-    Object.entries(map)
-      .sort((a, b) => b[1].n - a[1].n)
-      .slice(0, 4)
-      .map(
-        ([s, v]) =>
-          `<div class="row"><b>${s}</b><small>${v.n} games · losses ${v.loss}</small></div>`,
-      )
-      .join('') || '<small>No games yet</small>'
-  dialog(
-    `<h2>${p.name}</h2><p>${p.rating} ${p.type} · Latest game ${p.end ? date(p.end) : 'date unknown'}<br>${p.games.length} games · ${p.games.filter((g) => g.result === 1).length} wins · ${p.games.filter((g) => !g.result).length} losses</p><label>Practice focus</label><p>${note}</p><label>Openings as White</label>${rows(p.first)}<label>Replies as Black</label>${rows(p.replies)}<p>A loss does not mean the opening was a mistake. Short material losses can also be intentional sacrifices.</p>`,
-  )
+  if (busy) return
+  const types = [...new Set(p.games.map((g) => g.type))]
+  let format = 'All formats',
+    color = 'Both colors'
+  function update() {
+    const games = p.games.filter(
+      (g) =>
+        (format === 'All formats' || g.type === format) &&
+        (color === 'Both colors' || g.white === (color === 'White')),
+    )
+    const report = summarize(games)
+    const view = reportHTML(
+      p,
+      games,
+      report,
+      demo,
+      active && !ended,
+      types,
+      format,
+      color,
+    )
+    if (!modal.open) dialog(view)
+    else {
+      $('article').innerHTML = view
+      icons()
+    }
+    modal.classList.add('wide')
+    for (const id of ['formats', 'colors']) {
+      const select = $('#' + id)
+      if (select)
+        select.onchange = () => {
+          if (id === 'formats') format = select.value
+          else color = select.value
+          update()
+          $('#' + id).focus({ preventScroll: true })
+        }
+    }
+    if ($('#blind'))
+      $('#blind').onclick = () => {
+        const item = report.choices[nextCase++ % report.choices.length]
+        modal.close()
+        if (ended) reset()
+        anti = true
+        side = item.game.white ? 0 : 1
+        setup()
+        practice(item.game.moves.slice(0, item.i), item)
+      }
+  }
+  update()
 }
+$('#styleReport').onclick = stats
 $('#profile').onclick = stats
 $('form').onsubmit = (e) => {
   e.preventDefault()
@@ -302,6 +342,19 @@ function render() {
     const h = g.history()
     $('#live').innerHTML =
       `<h1>${ended || error || (thinking ? 'Bot is thinking…' : g.inCheck() ? 'You are in check' : 'Your move')}</h1><p>${mode()} · ${p.name} · ${p.games.length} ${p.games.length === 1 ? 'game' : 'games'}</p><div class="moves" aria-label="Move list">${h.length ? h.map((s, i) => (i % 2 ? '' : '<div class="row"><small>' + (i / 2 + 1) + '.</small><b>' + s + '</b><b>' + (h[i + 1] || '') + '</b></div>')).join('') : '<p>No moves yet</p>'}</div><small role="status">${last || 'Select a piece to see its legal moves.'}</small>${ended ? '<button class="primary" id="again">New game</button>' : `<button class="secondary" id="undo" ${thinking || h.length < base + 2 ? 'disabled' : ''}>${icon('undo-2')} Take back</button><button class="secondary" id="flag">${icon('flag')} Resign</button>${error ? '<button class="primary" id="retry">Retry</button>' : ''}`}`
+    if (replay) {
+      const { game, i, topic, prompt } = replay
+      const now = h[base],
+        original = game.moves[i]
+      const turn = Math.floor(i / 2) + 1 + (game.white ? '.' : '…')
+      const match = now === original
+      const panel = now
+        ? `<div class="comparison"><b>${match ? 'Same move as before' : 'A different choice'}</b>
+ <div><span>Original · ${p.name}<strong>${turn} ${original}</strong></span><span>This attempt<strong>${turn} ${now}</strong></span></div>
+ <small>${game.moves[i + 1] ? 'The original reply was ' + game.moves[i + 1] + '. ' : ''}${prompt}</small></div>`
+        : `<div class="comparison"><b>Replay · Move ${Math.floor(i / 2) + 1} as ${game.white ? 'White' : 'Black'}</b><small>From ${p.name} · ${game.type}${game.end ? ' · ' + date(game.end) : ''}</small></div>`
+      $('.moves').insertAdjacentHTML('beforebegin', panel)
+    }
     $('.moves').scrollTop = $('.moves').scrollHeight
     if (ended) {
       $('#again').onclick = reset
@@ -319,7 +372,7 @@ function render() {
             r.hint +
             '</small><button class="secondary" id="repeat">Retry this position</button></div>',
         )
-        $('#repeat').onclick = () => practice(r.prefix)
+        $('#repeat').onclick = () => practice(r.prefix, replay)
       }
     } else {
       $('#undo').onclick = () => {
@@ -336,7 +389,8 @@ function render() {
 }
 const historyList = () =>
   JSON.parse(localStorage.getItem('echo-history') || '[]')
-function practice(prefix) {
+function practice(prefix, item = null) {
+  replay = item
   version++
   g.reset()
   prefix.forEach((s) => g.move(s))
@@ -345,7 +399,9 @@ function practice(prefix) {
   ended = error = selected = ''
   review = null
   flip = me === 'b'
-  last = 'Identify the threat and compare two possible replies.'
+  last = replay
+    ? 'What would you play now? The original move will be revealed after your choice.'
+    : 'Identify the threat and compare two possible replies.'
   render()
   board.scrollIntoView({ block: 'center' })
 }
@@ -365,9 +421,11 @@ function reflect(h) {
   const common = Object.entries(known(i) || {}).sort(
     (a, b) => b[1].n - a[1].n,
   )[0]
-  const note = common
-    ? `${p.name} played ${common[0]} here ${common[1].n} ${common[1].n === 1 ? 'time' : 'times'} in the sample.`
-    : 'No matching opening sequence in this profile.'
+  const note = replay
+    ? replay.topic + ' · Compare the original move with your new choice.'
+    : common
+      ? `${p.name} played ${common[0]} here ${common[1].n} ${common[1].n === 1 ? 'time' : 'times'} in the sample.`
+      : 'No matching opening sequence in this profile.'
   const state = new Chess()
   prefix.forEach((s) => state.move(s))
   const r = {
@@ -403,6 +461,14 @@ function finish(result) {
   selected = error = ''
   review = reflect(g.history())
   const entry = {
+    comparison:
+      replay && g.history()[base]
+        ? {
+            original: replay.game.moves[replay.i],
+            now: g.history()[base],
+            number: Math.floor(base / 2) + 1,
+          }
+        : null,
     result,
     name: p.name,
     mode: mode(),
@@ -436,7 +502,7 @@ $('#history').onclick = () => {
         ? list
             .map(
               (a) =>
-                `<details><summary class="row"><span>${a.name} · ${a.mode}<small>${date(a.time)} · ${a.me === 'w' ? 'White' : 'Black'}</small></span>${a.result}</summary><p>${a.h.map((s, i) => (i % 2 ? s : i / 2 + 1 + '. ' + s)).join(' ') || 'No moves played'}</p></details>`,
+                `<details><summary class="row"><span>${a.name} · ${a.mode}<small>${date(a.time)} · ${a.me === 'w' ? 'White' : 'Black'}</small></span>${a.result}</summary>${a.comparison ? `<p>Move ${a.comparison.number} · Original ${a.comparison.original} · This attempt ${a.comparison.now}</p>` : ''}<p>${a.h.map((s, i) => (i % 2 ? s : i / 2 + 1 + '. ' + s)).join(' ') || 'No moves played'}</p></details>`,
             )
             .join('')
         : '<p>Your completed games will appear here.</p>'),
@@ -453,6 +519,7 @@ function confirmEnd() {
   $('#no').onclick = () => modal.close()
 }
 function reset() {
+  replay = null
   g.reset()
   review = null
   base = 0

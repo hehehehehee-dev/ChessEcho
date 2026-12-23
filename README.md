@@ -20,6 +20,12 @@ Start with the built-in Hikaru sample or type your Chess.com username and press 
 
 **Tiếng Việt** — Nhập tên Chess.com rồi nhấn Enter. Nếu trình duyệt chặn kết nối, giữ tên và chọn **Import PGN**. Bấm vào hồ sơ để xem thống kê. Chế độ Counter giúp luyện những tình huống ít gặp. Sau ván, bạn có thể so sánh một quyết định với thói quen cũ và gợi ý của Stockfish.
 
+## Playing style
+
+Open **Playing style** to filter a profile by color and, when available, time control. Early queen moves, castling and minor-piece development use games that reach Black’s tenth move. Check and capture rates compare moves 11–25 in games that reach Black’s 25th move. Both sides use the same games. A highlighted habit needs at least ten eligible games and a difference of five percentage points in the rounded rates. This is a descriptive comparison, not a strength estimate.
+
+**Replay a decision** hides the original move until you play. Compare what you chose with the historical move, then continue against Counter. When a habit is less frequent, the drill checks that the alternative was legal. If no matching decision is available, the app offers an opening replay. Completed attempts are saved in local practice history.
+
 ## How it works
 
 1. The static site requests up to 100 recent rated rapid, blitz or bullet games from up to eight monthly archives. Profiles are cached in memory for 15 minutes. The alternative PGN import runs locally. The browser saves the last 60 finished practice games in local storage.

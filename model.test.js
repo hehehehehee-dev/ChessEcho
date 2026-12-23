@@ -108,3 +108,47 @@ test('PGN import matches account and strips notes and variations', () => {
   ])
   assert.throws(() => importPgn(source, 'nobody'))
 })
+import { summarize } from './report.js'
+test('Style compares the same window and excludes games ending before the cutoff', () => {
+  const played =
+    'e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3 Nb8 d4 Nbd7'.split(
+      ' ',
+    )
+  const games = model(
+    [played, played.slice(0, 19)].map((moves) => ({
+      moves,
+      white: true,
+      rating: 1400,
+      result: 1,
+    })),
+  ).games
+  const { metrics, focus } = summarize(games)
+  assert.equal(focus, undefined)
+  const castle = metrics.find((x) => x.id === 'castle')
+  assert.deepEqual([castle.total, castle.mine, castle.theirs], [1, 1, 1])
+  assert.ok(!metrics.some((x) => x.id === 'check'))
+  assert.equal(summarize([]).choices.length, 0)
+})
+test('A late castling drill offers a legal alternative, with the original color to move', () => {
+  const played =
+    'e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 O-O h3 d6 Bb3 a6 Nbd2 Ba7 a4 h6 Nc4 Re8'.split(
+      ' ',
+    )
+  const games = model(
+    Array.from({ length: 10 }, () => ({
+      moves: played,
+      white: true,
+      rating: 1400,
+      result: 1,
+    })),
+  ).games
+  const report = summarize(games)
+  assert.equal(report.focus.id, 'castle')
+  const { game, i } = report.choices[0]
+  const state = new Chess()
+  game.moves.slice(0, i).forEach((s) => state.move(s))
+  assert.equal(state.turn(), 'w')
+  assert.ok(state.moves().includes('O-O'))
+  assert.notEqual(game.moves[i], 'O-O')
+})
+

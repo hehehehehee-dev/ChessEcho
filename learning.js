@@ -1,3 +1,4 @@
+import { observe } from './report.js'
 import { Chess } from 'chess.js'
 
 // FEN without clocks. Keep castling and legal en passant rights.
@@ -65,7 +66,7 @@ export function train(games) {
     } catch {
       continue
     }
-    valid.push(game)
+    valid.push({ ...game, observed: observe(moves, game.white) })
     const weight =
       (game.type === games[0].type ? 1 : 0.55) * 2 ** (-valid.length / 100)
     for (let i = 0; i < moves.length; i++) {
