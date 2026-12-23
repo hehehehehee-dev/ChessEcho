@@ -82,7 +82,7 @@ export function train(games) {
         add(style[who], k, game.result === 0, risk, weight)
     }
   }
-  if (!valid.length) throw Error('Không đọc được nước đi trong mẫu.')
+  if (!valid.length) throw Error('No valid move sequences found.')
   return { positions, style, valid }
 }
 const sum = (xs, f) => xs.reduce((s, x) => s + f(x), 0)
@@ -165,59 +165,18 @@ export function explain(p, anti, o) {
     return (
       start +
       (total
-        ? p.name +
-          ' đã chọn nước này ' +
-          n +
-          '/' +
-          total +
-          ' lần ở cùng thế cờ.'
-        : 'Thế mới trong mẫu. Bot dựa vào xu hướng chơi theo màu quân, giai đoạn và nước vừa đi.')
+        ? `${p.name} chose this move ${n} out of ${total} times in this position.`
+        : 'New position. Mirror used patterns from similar stages of the game.')
     )
   let note = total
-    ? 'Bạn từng gặp nước này ' + n + '/' + total + ' lần ở thế này.'
-    : 'Chưa có thế này trong mẫu.'
+    ? `${p.name} faced this move ${n} out of ${total} times here.`
+    : 'This position is new to the profile.'
   if (v?.drops && o.risk > 0)
-    note +=
-      ' Sau đó, bạn từng mất ròng ít nhất 2 điểm quân trong 3 lượt đơn ở ' +
-      v.drops +
-      '/' +
-      v.trials +
-      ' lần.'
-  else if (pressure > 0.015) {
-    const names = {
-      castle: 'nhập thành',
-      recapture: 'bắt lại quân',
-      capture: 'bắt quân',
-      push: 'đẩy tốt',
-      quiet: 'đi quân không bắt',
-      check: 'chiếu',
-      queenSide: 'đi sang cánh hậu',
-      kingSide: 'đi sang cánh vua',
-      center: 'đi vào cột d hoặc e',
-      p: 'đi tốt',
-      r: 'đi xe',
-      n: 'đi mã',
-      q: 'đi hậu',
-      b: 'đi tượng',
-      k: 'đi vua',
-    }
-    if (names[example.tag])
-      note +=
-        ' Khi đối phương ' +
-        names[example.tag] +
-        ' ở giai đoạn này, bạn từng mất ròng ít nhất 2 điểm quân trong 3 lượt đơn ở ' +
-        example.drops +
-        '/' +
-        example.trials +
-        ' lần.'
-    else note += ' Hãy kiểm tra nguy cơ mất quân trong vài nước tới.'
-  } else if (habit && habit[1].n >= 2)
-    note +=
-      ' Nước đáp quen thuộc là ' +
-      habit[0] +
-      ' (' +
-      habit[1].n +
-      ' lần). Có lựa chọn nào khác?'
-  else note += ' Hãy kiểm tra các nước chiếu và bắt quân trước khi đáp.'
+    note += ` In ${v.drops} of ${v.trials} cases, ${p.name} lost at least two points of material over the next three half-moves.`
+  else if (pressure > 0.015)
+    note += ` A similar move pattern preceded a material loss in ${example.drops} of ${example.trials} cases. Check for loose pieces.`
+  else if (habit && habit[1].n >= 2)
+    note += ` A familiar response is ${habit[0]} (played ${habit[1].n} times). What else could work?`
+  else note += ' Look for checks and captures before you reply.'
   return start + note
 }

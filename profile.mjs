@@ -8,14 +8,14 @@ async function read(path) {
   if (!r.ok)
     throw Error(
       r.status === 404
-        ? 'Không tìm thấy người chơi.'
-        : 'Chess.com chưa phản hồi được (' + r.status + '). Thử nhập PGN.',
+        ? 'Player not found.'
+        : 'Chess.com is unavailable (' + r.status + '). Try importing a PGN.',
     )
   return r.json()
 }
 function validate(id) {
   if (!/^[a-z0-9_-]{1,40}$/.test(id))
-    throw Error('Hãy nhập tên tài khoản Chess.com trước.')
+    throw Error('Enter your Chess.com username first.')
 }
 function parse(pgn, id, meta) {
   const tags = Object.fromEntries(
@@ -66,7 +66,9 @@ function parse(pgn, id, meta) {
 }
 function latest(games) {
   if (!games.length)
-    throw Error('Không tìm thấy ván chuẩn có kết quả và rating cho tên này.')
+    throw Error(
+      'No standard games with a result and rating found for this username.',
+    )
   return games.sort((a, b) => b.end - a.end).slice(0, 100)
 }
 export function importPgn(text, id) {

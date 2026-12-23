@@ -20,8 +20,8 @@ export function model(games) {
     add(
       faced,
       white
-        ? 'Trắng · 1. ' + moves[0] + ' ' + moves[1]
-        : 'Đen · 1. ' + moves[0],
+        ? 'White · 1. ' + moves[0] + ' ' + moves[1]
+        : 'Black · 1. ' + moves[0],
       result,
     )
     moves.forEach((s, i) => {
@@ -60,8 +60,8 @@ export function lesson(p) {
       !group ||
       group ===
         (a.white
-          ? 'Trắng · 1. ' + a.moves[0] + ' ' + a.moves[1]
-          : 'Đen · 1. ' + a.moves[0]),
+          ? 'White · 1. ' + a.moves[0] + ' ' + a.moves[1]
+          : 'Black · 1. ' + a.moves[0]),
   )
   const game = candidates.find((a) => a.result === 0)
   if (!game) return null
@@ -70,11 +70,16 @@ export function lesson(p) {
     prefix,
     me: game.white ? 'w' : 'b',
     text: group
-      ? group + ' · Thua ' + p.weakness[1].loss + '/' + p.weakness[1].n + ' ván'
-      : (game.white ? 'Trắng' : 'Đen') +
+      ? group +
+        ' · Lost ' +
+        p.weakness[1].loss +
+        '/' +
+        p.weakness[1].n +
+        ' games'
+      : (game.white ? 'White' : 'Black') +
         ' · 1. ' +
         prefix.join(' ') +
-        ' · Từ một ván thua',
+        ' · From a past loss',
   }
 }
 export function search(g, profile, anti, review = false) {
@@ -88,7 +93,7 @@ export function search(g, profile, anti, review = false) {
     function finish(move) {
       clearTimeout(timer)
       worker.terminate()
-      move ? resolve(move) : reject(Error('Không tải được Stockfish.'))
+      move ? resolve(move) : reject(Error('Could not load Stockfish.'))
     }
     worker.onerror = () => finish(null)
     worker.onmessage = ({ data }) => {

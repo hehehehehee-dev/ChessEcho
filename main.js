@@ -4,6 +4,8 @@ import { explain } from './learning.js'
 import { analyze, importPgn } from './profile.mjs'
 import {
   createIcons,
+  Upload,
+  BookOpen,
   CircleHelp,
   Swords,
   History,
@@ -26,6 +28,8 @@ import {
 const icons = () =>
   createIcons({
     icons: {
+      Upload,
+      BookOpen,
       CircleHelp,
       Swords,
       History,
@@ -62,7 +66,7 @@ function learn(data) {
     }
     worker.onerror = () => {
       worker.terminate()
-      reject(Error('Không thể khởi động bộ phân tích.'))
+      reject(Error('Could not start the analysis worker.'))
     }
     worker.postMessage(data)
   })
@@ -86,8 +90,8 @@ let p = import.meta.env.PROD
   ctx,
   busy = false,
   version = 0
-const mode = () => (anti ? 'Khắc chế' : 'Bản sao')
-const date = (time) => new Date(time * 1000).toLocaleDateString('vi-VN')
+const mode = () => (anti ? 'Counter' : 'Mirror')
+const date = (time) => new Date(time * 1000).toLocaleDateString('en-US')
 function dialog(html) {
   $('article').innerHTML = html
   modal.showModal()
@@ -112,6 +116,8 @@ function audio() {
   osc.stop(ctx.currentTime + 0.11)
 }
 function speaker() {
+  $('#sound').setAttribute('aria-pressed', String(sound))
+  $('#sound').title = sound ? 'Mute sound' : 'Enable sound'
   $('#sound').innerHTML = icon(sound ? 'volume-2' : 'volume-x')
   icons()
 }
@@ -123,7 +129,7 @@ $('#sound').onclick = () => {
 speaker()
 $('#help').onclick = () =>
   dialog(
-    `<h2>Cách chơi</h2><p>Nhập tên hoặc liên kết hồ sơ Chess.com của bạn rồi bấm mũi tên. Bạn cũng có thể nhập tên rồi chọn tệp PGN đã xuất từ Chess.com. Tệp chỉ được đọc trên thiết bị này. Mặc định là mẫu Hikaru đã lưu. Bấm vào hồ sơ để xem thống kê.</p><p><b>Bản sao</b> ưu tiên nước bạn hay đi. <b>Khắc chế</b> ưu tiên nước bạn ít gặp hoặc thường thua khi gặp. Hãy cầm màu bạn muốn luyện.</p><p>Chọn “Luyện lại khai cuộc” để cầm đúng màu quân từ một ván thua và tập với bot Khắc chế. Sau ván, bạn có thể thử lại một quyết định và xem gợi ý từ Stockfish.</p><p>Chọn quân rồi chọn ô đến, hoặc kéo thả. Bạn cũng có thể đi ngay trên bàn để bắt đầu với thiết lập hiện tại.</p><p>Hai bot dùng cùng mức tìm kiếm và độ ngẫu nhiên dựa trên rating gần nhất. Sức cờ thực tế chưa được hiệu chuẩn. Lịch sử lưu trên trình duyệt này.</p><small>Stockfish.js 19 Lite · <a href="./Copying.txt">GPLv3</a> · <a href="https://github.com/nmrugg/stockfish.js">Mã nguồn</a><br>Quân cờ Cburnett · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · Lichess</small>`,
+    `<h2>How to practice</h2><p>Try the Hikaru demo or enter your Chess.com username and press Enter. To train from a file, enter your username and select <b>Import PGN</b>. The file stays on your device.</p><p><b>Mirror</b> favors your usual moves. <b>Counter</b> explores less familiar replies and positions where you have lost material.</p><p>Click a piece and its destination, drag it, or focus the board and use the arrow keys and Enter. Opening drills start from a past loss. After a game, replay a decision with a Stockfish suggestion.</p><p>Both bots use the profile rating to set search depth and randomness. Their strength is approximate. Practice history stays in this browser.</p><small>Stockfish.js 19 Lite · <a href="./Copying.txt">GPLv3</a> · <a href="https://github.com/nmrugg/stockfish.js">Source</a><br>Cburnett pieces via Lichess · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></small>`,
   )
 let demo = true,
   base = 0,
@@ -134,12 +140,11 @@ function profile() {
   btn.hidden = !task
   if (task) {
     btn.innerHTML =
-      '<span><b>Luyện lại khai cuộc' +
-      (demo ? ' mẫu' : '') +
-      '</b><small>' +
+      icon('book-open') +
+      '<span><b>Opening drill</b><small>' +
       task.text +
       '</small></span>' +
-      icon('arrow-right')
+      icon('chevron-right')
     btn.onclick = () => {
       if (busy) return
       if ($('#username').value.trim()) return $('form').requestSubmit()
@@ -150,25 +155,25 @@ function profile() {
     }
   }
   $('#profile').innerHTML =
-    `<span class="avatar">${p.name[0].toUpperCase()}</span><span><b>${demo ? 'Mẫu · ' : ''}${p.name} ${icon('badge-check')}</b><small>${p.rating} ${p.type} · ${p.games.length} ván đã phân tích</small></span>${icon('chevron-right')}`
+    `<span class="avatar initial">${p.name[0].toUpperCase()}</span><span><b>${p.name} ${demo ? '<span class="demo">Demo</span>' : ''}</b><small>${p.rating} ${p.type} · ${p.games.length} ${p.games.length === 1 ? 'game' : 'games'} analyzed</small></span>${icon('chevron-right')}`
   icons()
 }
 function stats() {
   const weak = p.weakness
   const note = weak
-    ? `Khi cầm ${weak[0]}, ${p.name} thua ${weak[1].loss}/${weak[1].n} ván, cao hơn mức thua chung ${Math.round(p.lossRate * 100)}%.`
-    : 'Chưa có nhánh khai cuộc nào xuất hiện ít nhất 4 lần và có tỷ lệ thua cao hơn mức chung.'
+    ? `With ${weak[0]}, ${p.name} lost ${weak[1].loss} of ${weak[1].n} games. The overall loss rate was ${Math.round(p.lossRate * 100)}%.`
+    : 'No opening with four or more games has a loss rate above the overall average.'
   const rows = (map) =>
     Object.entries(map)
       .sort((a, b) => b[1].n - a[1].n)
       .slice(0, 4)
       .map(
         ([s, v]) =>
-          `<div class="row"><b>${s}</b><small>${v.n} ván · thua ${v.loss}</small></div>`,
+          `<div class="row"><b>${s}</b><small>${v.n} games · losses ${v.loss}</small></div>`,
       )
-      .join('') || '<small>Chưa có dữ liệu</small>'
+      .join('') || '<small>No games yet</small>'
   dialog(
-    `<h2>${p.name}</h2><p>${p.rating} ${p.type} · Ván mới nhất ${p.end ? date(p.end) : 'không rõ ngày'}<br>${p.games.length} ván xếp hạng · ${p.games.filter((g) => g.result === 1).length} thắng · ${p.games.filter((g) => !g.result).length} thua</p><label>Điểm cần chú ý</label><p>${note}</p><label>Khai cuộc khi cầm Trắng</label>${rows(p.first)}<label>Đáp trả khi cầm Đen</label>${rows(p.replies)}<p>Mẫu gồm các ván nhanh, chớp và siêu chớp. Thua một ván không có nghĩa là nước khai cuộc đó sai.</p><small>Bot nhận ra cùng thế cờ qua nhiều thứ tự nước đi. Mất quân trong vài nước có thể là thí quân có chủ đích.</small>`,
+    `<h2>${p.name}</h2><p>${p.rating} ${p.type} · Latest game ${p.end ? date(p.end) : 'date unknown'}<br>${p.games.length} games · ${p.games.filter((g) => g.result === 1).length} wins · ${p.games.filter((g) => !g.result).length} losses</p><label>Practice focus</label><p>${note}</p><label>Openings as White</label>${rows(p.first)}<label>Replies as Black</label>${rows(p.replies)}<p>A loss does not mean the opening was a mistake. Short material losses can also be intentional sacrifices.</p>`,
   )
 }
 $('#profile').onclick = stats
@@ -179,7 +184,8 @@ $('form').onsubmit = (e) => {
 $('#upload').onclick = () => {
   if (!$('#username').value.trim()) {
     $('#username').focus()
-    $('#error').textContent = 'Nhập tên của bạn trong tệp PGN trước.'
+    $('#error').textContent =
+      'Enter your username as it appears in the PGN first.'
     return
   }
   $('#pgn').click()
@@ -196,14 +202,18 @@ async function loadProfile(file) {
     .replace(/^(https?:\/\/)?(www\.)?chess\.com\/(member|players)\//i, '')
     .split(/[/?#]/)[0]
   if (!/^[a-zA-Z0-9_-]{1,40}$/.test(id))
-    return ($('#error').textContent = 'Tên người chơi không hợp lệ.')
+    return ($('#error').textContent = 'Enter a valid Chess.com username.')
   busy = true
   $('#play').disabled = true
-  $('#upload').disabled = $('.field button').disabled = $('#username').disabled = true
+  $('#upload').disabled =
+    $('.field button').disabled =
+    $('#username').disabled =
+      true
   $('#fallback').hidden = true
-  $('#error').textContent = 'Đang đọc các ván đấu…'
+  $('#error').textContent = 'Loading games…'
   try {
-    if (file?.size > 12000000) throw Error('Chọn tệp PGN nhỏ hơn 12 MB.')
+    if (file?.size > 12000000)
+      throw Error('Choose a PGN file smaller than 12 MB.')
     const user = id.toLowerCase()
     const data = file
       ? importPgn(await file.text(), user)
@@ -211,7 +221,7 @@ async function loadProfile(file) {
         ? await (await fetch('/api/player/' + user)).json()
         : await analyze(user)
     if (data.error) throw Error(data.error)
-    $('#error').textContent = 'Đang học từ ' + data.length + ' ván…'
+    $('#error').textContent = 'Learning from ' + data.length + ' games…'
     p = await learn(data)
     demo = false
     profile()
@@ -221,12 +231,15 @@ async function loadProfile(file) {
     $('#fallback').hidden = !!file
     $('#error').textContent =
       err.name === 'TypeError' || err.name === 'TimeoutError'
-        ? 'Không kết nối được Chess.com. Giữ tên tài khoản và chọn Nhập PGN.'
+        ? 'Could not reach Chess.com. Keep the username and choose Import PGN.'
         : err.message
   } finally {
     busy = false
     $('#play').disabled = false
-    $('#upload').disabled = $('.field button').disabled = $('#username').disabled = false
+    $('#upload').disabled =
+      $('.field button').disabled =
+      $('#username').disabled =
+        false
     render()
   }
 }
@@ -263,17 +276,17 @@ function draw() {
   }).join('')
 }
 function render() {
-  const opponent = `<span class="avatar">${icon('bot')}</span>${p.name}<small>${p.rating}</small><span class="tag">${mode()}</span>`
-  const self = `<span class="avatar me">${icon('user-round')}</span>Bạn <small>Quân ${me === 'w' ? 'trắng' : 'đen'}</small>`
+  const opponent = `<span class="avatar botface">${icon('bot')}</span><b>${p.name}</b><small>${p.rating}</small><span class="tag">${mode()}</span>`
+  const self = `<span class="avatar me">${icon('user-round')}</span>You <small>${!active && side === 2 ? 'Random' : me === 'w' ? 'White' : 'Black'}</small>`
   const swap = flip !== (me === 'b')
   $('#top').innerHTML =
     (swap ? self : opponent) +
-    '<button id="chart" title="Thống kê luyện tập">' +
+    '<button id="chart" title="Profile analysis">' +
     icon('chart-no-axes-column') +
     '</button>'
   $('#bottom').innerHTML =
     (swap ? opponent : self) +
-    '<button id="flip" title="Xoay bàn cờ">' +
+    '<button id="flip" title="Flip board">' +
     icon('arrow-down-up') +
     '</button>'
   $('#flip').onclick = () => {
@@ -284,10 +297,11 @@ function render() {
   $('#setup').hidden = active
   $('#live').hidden = !active
   draw()
+  if (document.activeElement === board) markCursor()
   if (active) {
     const h = g.history()
     $('#live').innerHTML =
-      `<h1>${ended || error || (thinking ? 'Bot đang suy nghĩ…' : g.inCheck() ? 'Bạn đang bị chiếu' : 'Đến lượt bạn')}</h1><p>${mode()} · ${p.name} · ${p.games.length} ván</p><div class="moves">${h.length ? h.map((s, i) => (i % 2 ? '' : '<div class="row"><small>' + (i / 2 + 1) + '.</small><b>' + s + '</b><b>' + (h[i + 1] || '') + '</b></div>')).join('') : '<p>Chưa có nước đi</p>'}</div><small>${last || 'Các nước đi sẽ được ghi lại ở đây.'}</small>${ended ? '<button class="primary" id="again">Ván mới</button>' : `<button class="secondary" id="undo" ${thinking || h.length < base + 2 ? 'disabled' : ''}>${icon('undo-2')} Đi lại</button><button class="secondary" id="flag">${icon('flag')} Đầu hàng</button>${error ? '<button class="primary" id="retry">Thử lại</button>' : ''}`}`
+      `<h1>${ended || error || (thinking ? 'Bot is thinking…' : g.inCheck() ? 'You are in check' : 'Your move')}</h1><p>${mode()} · ${p.name} · ${p.games.length} ${p.games.length === 1 ? 'game' : 'games'}</p><div class="moves" aria-label="Move list">${h.length ? h.map((s, i) => (i % 2 ? '' : '<div class="row"><small>' + (i / 2 + 1) + '.</small><b>' + s + '</b><b>' + (h[i + 1] || '') + '</b></div>')).join('') : '<p>No moves yet</p>'}</div><small role="status">${last || 'Select a piece to see its legal moves.'}</small>${ended ? '<button class="primary" id="again">New game</button>' : `<button class="secondary" id="undo" ${thinking || h.length < base + 2 ? 'disabled' : ''}>${icon('undo-2')} Take back</button><button class="secondary" id="flag">${icon('flag')} Resign</button>${error ? '<button class="primary" id="retry">Retry</button>' : ''}`}`
     $('.moves').scrollTop = $('.moves').scrollHeight
     if (ended) {
       $('#again').onclick = reset
@@ -295,7 +309,7 @@ function render() {
         const r = review
         $('#again').insertAdjacentHTML(
           'beforebegin',
-          '<div class="reflection"><b>Nhìn lại nước ' +
+          '<div class="reflection"><b>Review move ' +
             (Math.floor(r.prefix.length / 2) + 1) +
             (me === 'b' ? '… ' : '. ') +
             r.played +
@@ -303,7 +317,7 @@ function render() {
             r.note +
             '</small><small id="suggestion">' +
             r.hint +
-            '</small><button class="secondary" id="repeat">Thử lại từ thế này</button></div>',
+            '</small><button class="secondary" id="repeat">Retry this position</button></div>',
         )
         $('#repeat').onclick = () => practice(r.prefix)
       }
@@ -331,8 +345,7 @@ function practice(prefix) {
   ended = error = selected = ''
   review = null
   flip = me === 'b'
-  last =
-    'Trước khi đi, hãy tìm mối đe dọa của đối phương và so sánh hai nước đáp trả.'
+  last = 'Identify the threat and compare two possible replies.'
   render()
   board.scrollIntoView({ block: 'center' })
 }
@@ -353,28 +366,29 @@ function reflect(h) {
     (a, b) => b[1].n - a[1].n,
   )[0]
   const note = common
-    ? 'Trong mẫu, ' +
-      p.name +
-      ' thường đi ' +
-      common[0] +
-      ' ở đây (' +
-      common[1].n +
-      ' lần).'
-    : 'Không có nước để so sánh trong dữ liệu khai cuộc.'
+    ? `${p.name} played ${common[0]} here ${common[1].n} ${common[1].n === 1 ? 'time' : 'times'} in the sample.`
+    : 'No matching opening sequence in this profile.'
   const state = new Chess()
   prefix.forEach((s) => state.move(s))
-  const r = { prefix, played, note, hint: 'Stockfish đang xem lại thế cờ…' }
+  const r = {
+    prefix,
+    played,
+    note,
+    hint: 'Stockfish is reviewing the position…',
+  }
   search(state, p, anti, true)
     .then((m) => {
       r.hint =
         m.san === played
-          ? 'Stockfish cũng chọn ' +
+          ? 'Stockfish also chose ' + played + '. Can you predict the reply?'
+          : 'Stockfish suggests ' +
+            m.san +
+            '. Compare that with ' +
             played +
-            '. Hãy dự đoán nước đáp trả tiếp theo.'
-          : 'Stockfish gợi ý ' + m.san + '. Hãy thử so sánh với ' + played + '.'
+            '.'
     })
     .catch(() => {
-      r.hint = 'Chưa lấy được gợi ý từ Stockfish.'
+      r.hint = 'Stockfish could not review this move.'
     })
     .finally(() => {
       if (review === r && $('#suggestion'))
@@ -403,26 +417,38 @@ function finish(result) {
   render()
 }
 $('#history').onclick = () => {
-  const list = historyList()
+  const oldLabels = {
+    'Khắc chế': 'Counter',
+    'Bản sao': 'Mirror',
+    'Bạn đã đầu hàng': 'You resigned',
+    'Bạn thắng': 'You won',
+    'Bot thắng': 'Bot won',
+    'Hòa cờ': 'Draw',
+  }
+  const list = historyList().map((a) => ({
+    ...a,
+    mode: oldLabels[a.mode] || a.mode,
+    result: oldLabels[a.result] || a.result,
+  }))
   dialog(
-    '<h2>Lịch sử luyện tập</h2>' +
+    '<h2>Practice history</h2>' +
       (list.length
         ? list
             .map(
               (a) =>
-                `<details><summary class="row"><span>${a.name} · ${a.mode}<small>${date(a.time)} · ${a.me === 'w' ? 'Trắng' : 'Đen'}</small></span>${a.result}</summary><p>${a.h.map((s, i) => (i % 2 ? s : i / 2 + 1 + '. ' + s)).join(' ') || 'Chưa đi nước nào'}</p></details>`,
+                `<details><summary class="row"><span>${a.name} · ${a.mode}<small>${date(a.time)} · ${a.me === 'w' ? 'White' : 'Black'}</small></span>${a.result}</summary><p>${a.h.map((s, i) => (i % 2 ? s : i / 2 + 1 + '. ' + s)).join(' ') || 'No moves played'}</p></details>`,
             )
             .join('')
-        : '<p>Chưa có ván nào kết thúc.</p>'),
+        : '<p>Your completed games will appear here.</p>'),
   )
 }
 function confirmEnd() {
   dialog(
-    '<h2>Đầu hàng ván này?</h2><button class="primary" id="yes">Đầu hàng</button><button class="secondary" id="no">Tiếp tục chơi</button>',
+    '<h2>Resign this game?</h2><button class="primary" id="yes">Resign</button><button class="secondary" id="no">Keep playing</button>',
   )
   $('#yes').onclick = () => {
     modal.close()
-    if (!ended) finish('Bạn đã đầu hàng')
+    if (!ended) finish('You resigned')
   }
   $('#no').onclick = () => modal.close()
 }
@@ -433,6 +459,7 @@ function reset() {
   active = false
   ended = error = selected = last = ''
   setup()
+  if (matchMedia('(max-width:900px)').matches) window.scrollTo(0, 0)
 }
 $('#home').onclick = () => {
   if (ended) reset()
@@ -444,13 +471,7 @@ function move(m) {
   audio()
   selected = ''
   if (g.isGameOver())
-    finish(
-      g.isCheckmate()
-        ? g.turn() === me
-          ? 'Bot thắng'
-          : 'Bạn thắng'
-        : 'Hòa cờ',
-    )
+    finish(g.isCheckmate() ? (g.turn() === me ? 'Bot won' : 'You won') : 'Draw')
   else if (g.turn() !== me) bot()
   else render()
 }
@@ -471,7 +492,7 @@ async function bot() {
   } catch (e) {
     if (id === version) {
       thinking = false
-      error = 'Bot chưa phản hồi'
+      error = 'Bot unavailable'
       console.error(e)
       render()
     }
@@ -486,6 +507,8 @@ function start() {
   active = true
   me = side === 2 ? (Math.random() < 0.5 ? 'b' : 'w') : me
   flip = me === 'b'
+  if (matchMedia('(max-width:900px)').matches)
+    board.scrollIntoView({ block: 'center' })
   if (me === 'b') bot()
   else render()
 }
@@ -508,14 +531,14 @@ function choose(s) {
     .filter((m) => m.to === s)
   if (moves.length > 1) {
     dialog(
-      '<h2>Phong cấp</h2>' +
+      '<h2>Promote pawn</h2>' +
         moves
           .map(
             (m) =>
               '<button class="secondary" id="prom' +
               m.promotion +
               '">' +
-              { q: 'Hậu', r: 'Xe', n: 'Mã', b: 'Tượng' }[m.promotion] +
+              { q: 'Queen', r: 'Rook', n: 'Knight', b: 'Bishop' }[m.promotion] +
               '</button>',
           )
           .join(''),
@@ -532,6 +555,46 @@ function choose(s) {
     selected = ''
     draw()
   }
+}
+var cursor = 52
+function markCursor() {
+  const square = board.children[cursor]
+  if (!square) return
+  board.querySelector('.cursor')?.classList.remove('cursor')
+  square.classList.add('cursor')
+  const piece = g.get(square.dataset.s)
+  const names = {
+    p: 'pawn',
+    n: 'knight',
+    k: 'king',
+    q: 'queen',
+    r: 'rook',
+    b: 'bishop',
+  }
+  board.setAttribute(
+    'aria-label',
+    square.dataset.s +
+      ' ' +
+      (piece
+        ? (piece.color === 'w' ? 'White ' : 'Black ') + names[piece.type]
+        : 'empty') +
+      (selected ? ' · Selected ' + selected : ''),
+  )
+}
+board.onfocus = markCursor
+board.onkeydown = (e) => {
+  const delta = { ArrowDown: 8, ArrowUp: -8, ArrowLeft: -1, ArrowRight: 1 }[
+    e.key
+  ]
+  if (delta) cursor = Math.max(0, Math.min(63, cursor + delta))
+  else if (['Enter', ' '].includes(e.key))
+    choose(board.children[cursor].dataset.s)
+  else if (e.key === 'Escape') {
+    selected = ''
+    draw()
+  } else return
+  e.preventDefault()
+  markCursor()
 }
 let drag
 board.onpointerdown = (e) => {

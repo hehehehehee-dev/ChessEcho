@@ -6,19 +6,19 @@ Practice against your own chess habits. See what it feels like to face your favo
 
 ## Play in a minute
 
-The interface is in Vietnamese. Start with the built-in Hikaru sample or type your Chess.com username and press Enter. If your browser blocks the [Published Data API](https://support.chess.com/en/articles/9650547-what-is-the-pubapi-and-how-do-i-use-it), keep your username in the field, select **Nhập PGN** and open a standard Chess.com PGN export. Include ratings, results, Event tags and at least six half-moves per game. Maximum file size is 12 MB.
+Start with the built-in Hikaru sample or type your Chess.com username and press Enter. If your browser blocks the [Published Data API](https://support.chess.com/en/articles/9650547-what-is-the-pubapi-and-how-do-i-use-it), keep your username in the field, select **Import PGN** and open a standard Chess.com PGN export. Include ratings, results, Event tags and at least six half-moves per game. Maximum file size is 12 MB.
 
 | Control | What it does |
 | --- | --- |
-| Bản sao | Mirror learns which moves you tend to play. |
-| Khắc chế | Counter looks for unfamiliar replies and situations where you previously lost material. |
-| Luyện lại khai cuộc | Revisit the opening from a loss, playing your original color against Counter. |
-| Trắng / Đen / Ngẫu nhiên | White / Black / Random |
-| Luyện từ đầu ván | Start a new game. Click or drag pieces. |
-| Đi lại / Đầu hàng | Take back / Resign |
-| Thử lại từ thế này | Replay the decision highlighted after the game. |
+| Mirror | Face a bot that learns which moves you tend to play. |
+| Counter | Practice unfamiliar replies and situations where you previously lost material. |
+| Opening drill | Revisit the opening from a loss, playing your original color against Counter. |
+| Play as | Choose White, Black or Random. |
+| Start practice | Click or drag pieces, or focus the board and use the arrow keys and Enter. |
+| Take back | Undo the last pair of moves. |
+| Retry this position | Replay the decision highlighted after the game. |
 
-**Tiếng Việt** — Nhập tên Chess.com rồi nhấn Enter. Nếu trình duyệt chặn kết nối, giữ tên và chọn **Nhập PGN**. Bấm vào hồ sơ để xem thống kê. Chế độ Khắc chế giúp luyện những tình huống ít gặp. Sau ván, bạn có thể so sánh một quyết định với thói quen cũ và gợi ý của Stockfish.
+**Tiếng Việt** — Nhập tên Chess.com rồi nhấn Enter. Nếu trình duyệt chặn kết nối, giữ tên và chọn **Import PGN**. Bấm vào hồ sơ để xem thống kê. Chế độ Counter giúp luyện những tình huống ít gặp. Sau ván, bạn có thể so sánh một quyết định với thói quen cũ và gợi ý của Stockfish.
 
 ## How it works
 
@@ -49,7 +49,7 @@ The benchmark trains on the 80 oldest games in public/sample.json, withholding t
 
 ## Contribute
 
-Issues and pull requests are welcome. Useful starting points include testing across rating bands, adding English UI strings and distinguishing planned sacrifices from material oversights. Include a minimal move sequence and expected behavior with bug reports. Please omit personal data and private game archives. Run the tests and build before opening a pull request.
+Issues and pull requests are welcome. Useful starting points include testing across rating bands, improving keyboard and screen reader support and distinguishing planned sacrifices from material oversights. Include a minimal move sequence and expected behavior with bug reports. Please omit personal data and private game archives. Run the tests and build before opening a pull request.
 
 ## Credits
 
