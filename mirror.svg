@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 88">
+<defs><g id="horse"><path d="M23 72C20 48 30 23 55 16L61 7L64 20L70 23L83 44L77 51L65 47L58 41C57 49 70 55 69 72Z" fill="currentColor" stroke="#184b40" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M24 67Q28 29 54 17Q32 37 35 67M58 41Q49 35 47 29Q45 45 59 57L64 68H69Z" fill="#143e35" opacity=".36"/>
+<path d="M65 31l-7-3 4 6zM77 43l-3-3v4z" fill="#fffcdf" stroke="#163d30" stroke-width=".8"/>
+<path d="M28 55Q32 33 48 24" fill="none" stroke="#e4f7e9" stroke-width="2" opacity=".7"/>
+<path d="M23 68H69L74 76H18Z" fill="currentColor" stroke="#184b40" stroke-width="2.5" stroke-linejoin="round"/></g></defs>
+<ellipse cx="90" cy="78" rx="78" ry="4" fill="#285d47" opacity=".14"/>
+<path d="M90 13v52" stroke="#82a794" stroke-dasharray="3 4" stroke-linecap="round" stroke-width="1.5"/>
+<use href="#horse" color="#2c7058"/><use href="#horse" transform="translate(180) scale(-1 1)" color="#c0dcca"/>
+<path d="M15 18v12m-6-6h12m139 31v10m-5-5h10" stroke="#76a68a" stroke-width="2"/></svg>
